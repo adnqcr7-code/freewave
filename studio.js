@@ -1,6 +1,6 @@
 (() => {
   const modal = $('#mixStudio');
-  const genres = new Map([...GENRES, ['rock', 'Rock']]);
+  const genres = new Map(GENRES);
   const chosen = new Set(['pop', 'electronic']);
   let tracks = [];
 
@@ -20,7 +20,7 @@
   // Interleave shuffled pools so smaller genres get equal turns.
   function buildMix() {
     const pools = [...chosen].map(id => {
-      const pool = id === 'rock' ? halalOnly(CATALOG).filter(t => t.tag === id) : genreTracks(id);
+      const pool = genreTracks(id);
       return seededShuffle(pool, Math.floor(Math.random() * 1000000));
     });
     const seen = new Set();

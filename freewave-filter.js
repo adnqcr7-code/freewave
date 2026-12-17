@@ -11,6 +11,7 @@
 (function (global) {
   const CATEGORIES = {
     // genres
+    kpop: { label: "K-pop" },
     hiphop:  { label: 'Hip-Hop' },
     rnb:     { label: 'R&B' },
     pop:     { label: 'Pop' },
@@ -96,6 +97,7 @@
 
   // The tag a song was filed under in the library counts as a strong signal.
   const TAG_SEEDS = {
+    rock: ['rock'], kpop: ['kpop', 'pop'], rnb: ['rnb'],
     hiphop: ['hiphop'], rap: ['hiphop'], drake: ['hiphop', 'rnb'], post: ['hiphop', 'pop'],
     pop: ['pop'], emotional: ['sad', 'latenight'], weeknd: ['rnb', 'latenight'],
     xxx: ['hiphop', 'sad'], laroi: ['pop', 'sad'],

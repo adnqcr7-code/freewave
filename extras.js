@@ -1,6 +1,7 @@
 /* customize studio UI + publish (split from app.js for deploy size) */
 function czChips(sel,attr,val){$$(sel+' .chip').forEach(b=>b.classList.toggle('on',b.dataset[attr]===val))}
 function renderCustomize(){
+  appearance.render();
   $('#riceRow').innerHTML=RICE_PRESETS.map(([id,name,sub])=>{
     const active=Object.entries(RICE_PRESETS.find(r=>r[0]===id)[3]).every(([k,v])=>prefs[k]===v);
     return `<button class="rice-card ${active?'on':''}" data-rice="${id}"><b>${name}</b><small>${sub}</small></button>`}).join('');
@@ -68,7 +69,7 @@ document.addEventListener('input',e=>{
 const _czReset=document.getElementById('czReset');
 if(_czReset)_czReset.onclick=()=>{const keep={islamic:prefs.islamic,islamicMode:prefs.islamicMode};
   prefs=Object.assign({},CZ_DEFAULTS,keep,{hidden:[],sectionOrder:CZ_DEFAULTS.sectionOrder.slice()});
-  applyPrefs(true);renderCustomize();toast('Back to Spotify Classic')};
+  applyPrefs(true);renderCustomize();toast('Default appearance restored')};
 const _it=$('#islamicToggle');
 if(_it)_it.onclick=async()=>{
   prefs.islamic=!prefs.islamic;

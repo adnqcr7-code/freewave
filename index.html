@@ -11,17 +11,17 @@
 <meta name="theme-color" content="#0a0a0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" type="image/png" href="assets/favicon.png?v=1797523504">
-<link rel="apple-touch-icon" href="assets/icon-192.png?v=1797523504">
+<link rel="icon" type="image/png" href="assets/favicon.png?v=1797523505">
+<link rel="apple-touch-icon" href="assets/icon-192.png?v=1797523505">
 <meta name="description" content="FREEWAVE is a free music player: no ads, unlimited skips, speed control, sleep timer, and full-length playback for your own files.">
-<link rel="stylesheet" href="style.css?v=1797523504">
+<link rel="stylesheet" href="style.css?v=1797523505">
 </head>
 <body>
 <div class="app">
   <aside class="side">
     <div class="logo">
       <img class="logo-img" src="assets/logo.png" alt="FREEWAVE logo">
-      <div><b>FREEWAVE</b><small>FREE MUSIC</small></div>
+      <b>Freewave</b>
     </div>
     <nav class="nav" id="sideNav">
       <button data-view="home" class="on"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
@@ -45,7 +45,7 @@
   <main class="main" id="mainScroll">
     <div class="wrap">
       <div class="topbar">
-        <h1 id="pageName">Home</h1>
+        <img class="mobile-mark" src="assets/logo.png" alt="Freewave"><h1 id="pageName">Home</h1>
         <label class="search">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
           <input id="searchInput" type="search" placeholder="Search songs, artists, albums…" autocomplete="off">
@@ -62,11 +62,11 @@
           <button id="mixOpen" class="btn" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5v14M12 5v14M19 5v14M2 9h6m1 6h6m1-7h6"/></svg>Mix Studio</button>
           <div class="home-chips" id="homeChips"></div>
         </div>
-        <section class="arrivals">
+        <section class="arrivals" id="arrivalSection">
           <div class="sec-head"><h2>New arrivals</h2><button id="seeArrivals">See all ›</button></div>
           <div id="newTracks"></div>
         </section>
-        <section class="disc-sec">
+        <section class="disc-sec" id="discSection">
           <div class="sec-head"><div><h2>Spin something</h2></div></div>
           <div class="disc-row" id="discRow"></div>
           <div class="disc-meta" id="discMeta"></div>
@@ -330,6 +330,24 @@
   <button class="icon-btn close-x" data-close-panel>✕</button>
   <h3>Customize studio</h3>
   <p class="sub">Choose a theme and player style. Your preferences stay on this device.</p>
+  <div id="lookEditor">
+    <h3>My setups</h3>
+    <div class="lookRow">
+      <input id="lookName" placeholder="Name this setup" maxlength="36" aria-label="Setup name">
+      <button id="saveLook">Save</button>
+    </div>
+    <div id="lookList"></div>
+    <div class="lookRow">
+      <button id="exportLook">Export JSON</button><button id="importLook">Import JSON</button>
+      <input hidden type="file" id="lookFile" accept=".json,application/json">
+    </div>
+    <output id="lookStatus" aria-live="polite"></output>
+    <h3>Workspace</h3>
+    <label>Desktop layout<select id="layout"><option value="full">Dashboard</option><option value="focus">Hide right sidebar</option></select></label>
+    <label>Cover size<select id="covers"><option value="normal">Standard</option><option value="small">Small</option><option value="large">Large</option></select></label>
+    <label>Frosted backdrop<select id="wallpaper"><option value="auto">Playing artwork</option><option value="ocean">Moonlight</option><option value="palms">Sunset</option><option value="alpine">Alpine</option><option value="neon">Neon</option></select></label>
+    <label>Backdrop blur<input type="range" id="blur" min="0" max="80" step="1"><output id="blurValue"></output></label>
+  </div>
   <div class="cz-preview" aria-hidden="true">
     <div class="cz-prev-card"><span class="cz-prev-art"></span><b>Preview song</b><small>Your look, live</small></div>
     <div class="cz-prev-side"><span class="cz-prev-row"><i></i><span><b>Moonlight</b><small>XXXTENTACION</small></span></span>
@@ -398,7 +416,7 @@
     <button class="chip" data-islamic-mode="warn">Warn me first</button>
     <button class="chip" data-islamic-mode="block">Block completely</button>
   </div>
-  <button class="btn btn-ghost cz-reset" id="czReset">Reset to Spotify Classic</button>
+  <button class="btn btn-ghost cz-reset" id="czReset">Restore default appearance</button>
 </div>
 <div class="panel" id="queuePanel"><button class="icon-btn close-x" data-close-panel>✕</button>
   <h3>Up next</h3><p class="sub" id="queueSub">Nothing queued yet.</p><div id="queueList"></div>
@@ -444,18 +462,19 @@
 <audio id="audio" preload="auto"></audio>
 <audio id="audioEq" preload="auto"></audio>
 
-<script src="freewave-filter.js?v=1797523504"></script>
-<script src="catalog.js?v=1797523504"></script>
-<script src="freewave-search.js?v=1797523504"></script>
+<script src="freewave-filter.js?v=1797523505"></script>
+<script src="catalog.js?v=1797523505"></script>
+<script src="freewave-search.js?v=1797523505"></script>
 <script src="recap.js"></script>
-<script src="app.js?v=1797523504"></script>
-<script src="extras.js?v=1797523504"></script>
-<script src="design-home.js?v=1797523504"></script>
-<script src="design-carousel.js?v=1797523504"></script>
-<script src="design-artist-daylist.js?v=1797523504"></script>
-<script src="blend-lyrics.js?v=1797523504"></script>
-<script src="stats-search.js?v=1797523504"></script>
+<script src="appearance.js"></script>
+<script src="app.js?v=1797523505"></script>
+<script src="extras.js?v=1797523505"></script>
+<script src="design-home.js?v=1797523505"></script>
+<script src="design-carousel.js?v=1797523505"></script>
+<script src="design-artist-daylist.js?v=1797523505"></script>
+<script src="blend-lyrics.js?v=1797523505"></script>
+<script src="stats-search.js?v=1797523505"></script>
 <script src="design-desktop.js"></script>
-<script src="studio.js"></script>
+<script src="studio.js?v=1797523505"></script>
 </body>
 </html>

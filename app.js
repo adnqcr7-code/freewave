@@ -401,7 +401,7 @@ $('#sleepBtn').onclick=e=>{
   else toast('Sleep timer off');
 };
 document.addEventListener('keydown',e=>{
-  if(/INPUT|TEXTAREA/.test(e.target.tagName))return;
+  if(/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName))return;
   if(e.code==='Space'){e.preventDefault();togglePlay()}
   if(e.key==='ArrowRight')next(false);
   if(e.key==='ArrowLeft')prev();
@@ -827,6 +827,7 @@ setInterval(()=>{
 const GENRES=[
   ['hiphop','Hip-Hop Heat'],
   ['pop','Pop Hits'],
+  ['rock','Rock'],['kpop','K-pop'],
   ['rnb','R&B'],
   ['latenight','Late Night'],
   ['sad','In Your Feelings'],
@@ -873,12 +874,12 @@ document.addEventListener('click',e=>{
 });
 let browseGenre='all',browseShown=40;
 function renderBrowse(){
-  const chips=[['all','All songs'],['new','New arrivals'],['rock','Rock'],...GENRES.map(([g,n])=>[g,n])];
+  const chips=[['all','All songs'],['new','New arrivals'],...GENRES.map(([g,n])=>[g,n])];
   $('#browseChips').innerHTML=chips.map(([g,n])=>
     `<button class="chip ${browseGenre===g?'on':''}" data-browse-genre="${g}">${esc(n)}</button>`).join('');
   const all=browseGenre==='all'?halalOnly(CATALOG):
     browseGenre==='new'?halalOnly(NEW_TRACKS):
-    browseGenre==='rock'?halalOnly(CATALOG).filter(t=>t.tag==='rock'):genreTracks(browseGenre);
+      genreTracks(browseGenre);
   $('#browseCount').textContent=all.length+' songs';
   renderRows($('#browseRows'),all.slice(0,browseShown),'browse-'+browseGenre,'');
   LISTS['browse-'+browseGenre]=all;
@@ -1330,8 +1331,9 @@ $('#avatarBtn').onclick=()=>showView('wrapped');
 
 /* ---------- customize studio (Arch Spotify) ---------- */
 const ACCENTS=[['Lime','#c6f23a'],['Green','#1ed760'],['Sky','#5b8cff'],['Pink','#ff5c8a'],['Orange','#ff8a3d'],['Purple','#a06bff'],['Red','#ff4d4d'],['White','#ffffff']];
-const HOME_SECTIONS=[['continueSection','Continue listening'],['recentSection','Your recent rotation'],['albumsLikeSection','Albums featuring songs you like'],['homePlaylistsSection','Your playlists'],['madeForYouSection','Made for you'],['smartMixesSection','Smart mixes'],['publishedSection','Published for you'],['genreShelves','Category shelves'],['cleanRotationSection','Clean Rotation']];
-const CZ_DEFAULTS={accent:'#c6f23a',theme:'frosted',font:'inter',fontScope:'headings',radius:16,density:'comfortable',playerStyle:'classic',npStyle:'vinyl',anim:'on',hidden:[],sectionOrder:HOME_SECTIONS.map(([id])=>id),islamic:false,islamicMode:'warn'};
+const DISCOVERY_SECTIONS=[['heroSection','Featured track'],['arrivalSection','New arrivals'],['discSection','Spin something'],['quickGrid','Quick picks'],['daylistSection','Daylist'],['topPicksSection','Top picks']];
+const HOME_SECTIONS=[...DISCOVERY_SECTIONS,['continueSection','Continue listening'],['recentSection','Your recent rotation'],['albumsLikeSection','Albums featuring songs you like'],['homePlaylistsSection','Your playlists'],['madeForYouSection','Made for you'],['smartMixesSection','Smart mixes'],['publishedSection','Published for you'],['genreShelves','Category shelves'],['cleanRotationSection','Clean Rotation']];
+const CZ_DEFAULTS={layout:'full',covers:'normal',wallpaper:'auto',blur:52,accent:'#c6f23a',theme:'frosted',font:'inter',fontScope:'headings',radius:16,density:'comfortable',playerStyle:'classic',npStyle:'vinyl',anim:'on',hidden:[],sectionOrder:HOME_SECTIONS.map(([id])=>id),islamic:false,islamicMode:'warn'};
 let prefs=Object.assign({},CZ_DEFAULTS,store.get('fw_prefs',{}));
 const THEME_ACCENT={dark:'#c6f23a',light:'#65a30d',retro:'#c2410c',frosted:'#d5e5ff'};
 const THEME_BAR={dark:'#0a0a0b',light:'#f7f7f5',retro:'#f3ead8',frosted:'#101726'};
@@ -1347,6 +1349,7 @@ const RICE_PRESETS=[
 function czSectionOrder(){
   const ids=HOME_SECTIONS.map(([id])=>id);
   const order=(Array.isArray(prefs.sectionOrder)?prefs.sectionOrder:[]).filter(id=>ids.includes(id));
+  order.unshift(...DISCOVERY_SECTIONS.map(([id])=>id).filter(id=>!order.includes(id)));
   ids.forEach(id=>{if(!order.includes(id))order.push(id)});
   return order;
 }
@@ -1381,6 +1384,7 @@ function applyPrefs(save){
   document.body.dataset.player=prefs.playerStyle||'classic';
   document.body.dataset.np=prefs.npStyle||'vinyl';
   document.body.dataset.animMode=prefs.anim||'on';
+  appearance.apply(prefs);
   applyHomeLayout();
   if(save)store.set('fw_prefs',prefs);
 }
