@@ -11,10 +11,10 @@
 <meta name="theme-color" content="#0a0a0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" type="image/png" href="assets/favicon.png?v=1797523502">
-<link rel="apple-touch-icon" href="assets/icon-192.png?v=1797523502">
+<link rel="icon" type="image/png" href="assets/favicon.png?v=1797523503">
+<link rel="apple-touch-icon" href="assets/icon-192.png?v=1797523503">
 <meta name="description" content="FREEWAVE is a free music player: no ads, unlimited skips, speed control, sleep timer, and full-length playback for your own files.">
-<link rel="stylesheet" href="style.css?v=1797523502">
+<link rel="stylesheet" href="style.css?v=1797523503">
 </head>
 <body>
 <div class="app">
@@ -45,21 +45,23 @@
   <main class="main" id="mainScroll">
     <div class="wrap">
       <div class="topbar">
+        <h1 id="pageName">Home</h1>
         <label class="search">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
           <input id="searchInput" type="search" placeholder="Search songs, artists, albums…" autocomplete="off">
+          <kbd id="shortcut">Ctrl K</kbd>
         </label>
-        <div class="free-pill"><i></i>Free forever · Full songs</div>
+        <button class="icon-btn" id="customizeBtn" aria-label="Customize" style="flex:none;width:44px;height:44px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
+          <button class="avatar" id="avatarBtn" aria-label="Your Wrapped">A</button>
       </div>
 
       <!-- HOME -->
       <div data-pane="home">
-        <div class="home-head">
-          <button class="avatar" id="avatarBtn" aria-label="Your Wrapped">A</button>
-          <div class="home-chips" id="homeChips"></div>
-          <button class="icon-btn" id="customizeBtn" aria-label="Customize" style="flex:none;width:44px;height:44px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg></button>
-        </div>
         <section class="hero" id="heroSection"></section>
+        <div class="home-head">
+          <button id="mixOpen" class="btn" aria-haspopup="dialog"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5v14M12 5v14M19 5v14M2 9h6m1 6h6m1-7h6"/></svg>Mix Studio</button>
+          <div class="home-chips" id="homeChips"></div>
+        </div>
         <section class="arrivals">
           <div class="sec-head"><h2>New arrivals</h2><button id="seeArrivals">See all ›</button></div>
           <div id="newTracks"></div>
@@ -263,7 +265,7 @@
 <div class="now-playing" id="nowPlaying" hidden>
   <div class="np-top">
     <button class="icon-btn" id="npClose" aria-label="Close now playing"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 9 7 7 7-7"/></svg></button>
-    <span>Now Playing</span><span style="width:44px"></span>
+    <span>Now Playing</span><button id="artSwitch" aria-label="Switch between record and cover art">Cover</button>
   </div>
   <div class="np-art" id="npArt"></div>
   <div class="np-meta"><div style="min-width:0;flex:1"><b id="npTitle">Nothing playing</b><span id="npArtist"></span></div>
@@ -283,7 +285,7 @@
     <button class="icon-btn" id="npShare" aria-label="Share song"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m0-13L8 7m4-4 4 4"/><path d="M5 13v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/></svg></button>
   </div>
   <button class="np-lyrics-card" id="npLyricsCard">
-    <span class="np-lyrics-label">Lyrics preview</span>
+    <span class="np-lyrics-label">Lyrics</span>
     <span class="np-lyrics-view"><span class="np-lyrics-track" id="npLyricsLines"></span></span>
   </button>
   <div class="np-chips">
@@ -319,13 +321,13 @@
 <div class="panel customize-panel" id="customizePanel">
   <button class="icon-btn close-x" data-close-panel>✕</button>
   <h3>Customize studio</h3>
-  <p class="sub">Arch Spotify: default is classic FREEWAVE — rice it however you want. Saved on this phone only, encrypted.</p>
+  <p class="sub">Choose a theme and player style. Your preferences stay on this device.</p>
   <div class="cz-preview" aria-hidden="true">
     <div class="cz-prev-card"><span class="cz-prev-art"></span><b>Preview song</b><small>Your look, live</small></div>
     <div class="cz-prev-side"><span class="cz-prev-row"><i></i><span><b>Moonlight</b><small>XXXTENTACION</small></span></span>
     <span class="cz-prev-btns"><button class="btn btn-lime" tabindex="-1">Play</button><button class="chip on" tabindex="-1">Chip</button></span></div>
   </div>
-  <h3 class="cz-h">Rice presets</h3>
+  <h3 class="cz-h">Style presets</h3>
   <div class="rice-row" id="riceRow"></div>
   <h3 class="cz-h">Theme</h3>
   <div class="theme-row" id="themeRow">
@@ -409,19 +411,32 @@
     <p id="unlockErr" style="color:#ff7a6b;font-size:13px;margin-top:12px;min-height:18px"></p>
   </div>
 </div>
+<dialog id="mixStudio" aria-labelledby="studioTitle">
+  <form method="dialog"><button aria-label="Close mix studio" class="icon-btn">✕</button></form>
+  <h2 id="studioTitle">Mix Studio</h2>
+  <p>Pick a few sounds to blend into a playlist.</p>
+  <div id="mixGenres"></div>
+  <div class="sec-head"><strong id="mixCount" aria-live="polite"></strong><button id="remix">Shuffle again</button></div>
+  <ol id="mixList"></ol>
+  <div class="mixActions">
+    <button class="btn btn-lime" id="mixPlay">Play mix</button>
+    <button class="btn btn-ghost" id="mixSave">Save playlist</button>
+  </div>
+</dialog>
 <audio id="audio" preload="auto"></audio>
 <audio id="audioEq" preload="auto"></audio>
 
-<script src="freewave-filter.js?v=1797523502"></script>
-<script src="catalog.js?v=1797523502"></script>
-<script src="freewave-search.js?v=1797523502"></script>
-<script src="app.js?v=1797523502"></script>
-<script src="extras.js?v=1797523502"></script>
-<script src="design-home.js?v=1797523502"></script>
-<script src="design-carousel.js?v=1797523502"></script>
-<script src="design-artist-daylist.js?v=1797523502"></script>
-<script src="blend-lyrics.js?v=1797523502"></script>
-<script src="stats-search.js?v=1797523502"></script>
+<script src="freewave-filter.js?v=1797523503"></script>
+<script src="catalog.js?v=1797523503"></script>
+<script src="freewave-search.js?v=1797523503"></script>
+<script src="app.js?v=1797523503"></script>
+<script src="extras.js?v=1797523503"></script>
+<script src="design-home.js?v=1797523503"></script>
+<script src="design-carousel.js?v=1797523503"></script>
+<script src="design-artist-daylist.js?v=1797523503"></script>
+<script src="blend-lyrics.js?v=1797523503"></script>
+<script src="stats-search.js?v=1797523503"></script>
 <script src="design-desktop.js"></script>
+<script src="studio.js"></script>
 </body>
 </html>

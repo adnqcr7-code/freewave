@@ -1007,6 +1007,7 @@ function syncNowPlaying(){
   $('#npPlay').innerHTML=isPlaying()?NP_ICONS.pause:NP_ICONS.play;
 }
 function openNowPlaying(){
+  $('#artSwitch').textContent=document.body.dataset.np==='vinyl'?'Cover':'Vinyl';
   if(!currentTrack())return;
   loadLyrics(currentTrack());
   syncNowPlaying();
@@ -1360,13 +1361,13 @@ $('#avatarBtn').onclick=()=>showView('wrapped');
 /* ---------- customize studio (Arch Spotify) ---------- */
 const ACCENTS=[['Lime','#c6f23a'],['Green','#1ed760'],['Sky','#5b8cff'],['Pink','#ff5c8a'],['Orange','#ff8a3d'],['Purple','#a06bff'],['Red','#ff4d4d'],['White','#ffffff']];
 const HOME_SECTIONS=[['continueSection','Continue listening'],['recentSection','Your recent rotation'],['albumsLikeSection','Albums featuring songs you like'],['homePlaylistsSection','Your playlists'],['madeForYouSection','Made for you'],['smartMixesSection','Smart mixes'],['publishedSection','Published for you'],['genreShelves','Category shelves'],['cleanRotationSection','Clean Rotation']];
-const CZ_DEFAULTS={accent:'#c6f23a',theme:'dark',font:'inter',fontScope:'headings',radius:16,density:'comfortable',playerStyle:'classic',npStyle:'vinyl',anim:'on',hidden:[],sectionOrder:HOME_SECTIONS.map(([id])=>id),islamic:false,islamicMode:'warn'};
+const CZ_DEFAULTS={accent:'#c6f23a',theme:'frosted',font:'inter',fontScope:'headings',radius:16,density:'comfortable',playerStyle:'classic',npStyle:'vinyl',anim:'on',hidden:[],sectionOrder:HOME_SECTIONS.map(([id])=>id),islamic:false,islamicMode:'warn'};
 let prefs=Object.assign({},CZ_DEFAULTS,store.get('fw_prefs',{}));
-const THEME_ACCENT={dark:'#c6f23a',light:'#65a30d',retro:'#c2410c',frosted:'#7ef0c1'};
-const THEME_BAR={dark:'#0a0a0b',light:'#f7f7f5',retro:'#f3ead8',frosted:'#102326'};
+const THEME_ACCENT={dark:'#c6f23a',light:'#65a30d',retro:'#c2410c',frosted:'#d5e5ff'};
+const THEME_BAR={dark:'#0a0a0b',light:'#f7f7f5',retro:'#f3ead8',frosted:'#101726'};
 const CZ_FONTS={inter:"Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif",mono:"'Space Mono',ui-monospace,monospace",pixel:"'VT323','Space Mono',monospace",serif:"Georgia,'Times New Roman',serif"};
 const RICE_PRESETS=[
- ['classic','Spotify Classic','The default',{theme:'dark',accent:'#c6f23a',font:'inter',fontScope:'headings',radius:16,density:'comfortable',playerStyle:'classic',npStyle:'vinyl',anim:'on'}],
+ ['classic','Freewave Classic','Dark + lime',{theme:'dark',accent:'#c6f23a',font:'inter',fontScope:'headings',radius:16,density:'comfortable',playerStyle:'classic',npStyle:'vinyl',anim:'on'}],
  ['vinyl-retro','Vinyl Retro','Cream + pixel',{theme:'retro',accent:'#c2410c',font:'pixel',fontScope:'headings',radius:10,density:'comfortable',playerStyle:'vinyl',npStyle:'vinyl',anim:'on'}],
  ['clean-light','Clean Light','White + serif',{theme:'light',accent:'#65a30d',font:'serif',fontScope:'headings',radius:20,density:'cozy',playerStyle:'glass',npStyle:'art',anim:'on'}],
  ['midnight-glass','Midnight Glass','Blur + glow',{theme:'dark',accent:'#5b8cff',font:'inter',fontScope:'headings',radius:28,density:'comfortable',playerStyle:'glass',npStyle:'glass',anim:'on'}],
@@ -1415,6 +1416,7 @@ function applyPrefs(save){
 }
 /* ---------- views ---------- */
 function showView(v){
+  $('#pageName').textContent=({home:'Home',search:'Search',library:'Library',wrapped:'Wrapped',liked:'Liked Songs',playlist:'Playlist'})[v]||'Freewave';
   $$('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==v);
   $$('#sideNav button,#mobileNav button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
   $('#mainScroll').scrollTop=0;
