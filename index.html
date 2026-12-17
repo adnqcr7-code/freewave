@@ -11,10 +11,10 @@
 <meta name="theme-color" content="#0a0a0b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" type="image/png" href="assets/favicon.png?v=1797523503">
-<link rel="apple-touch-icon" href="assets/icon-192.png?v=1797523503">
+<link rel="icon" type="image/png" href="assets/favicon.png?v=1797523504">
+<link rel="apple-touch-icon" href="assets/icon-192.png?v=1797523504">
 <meta name="description" content="FREEWAVE is a free music player: no ads, unlimited skips, speed control, sleep timer, and full-length playback for your own files.">
-<link rel="stylesheet" href="style.css?v=1797523503">
+<link rel="stylesheet" href="style.css?v=1797523504">
 </head>
 <body>
 <div class="app">
@@ -183,19 +183,27 @@
 
       <!-- WRAPPED -->
       <div data-pane="wrapped" hidden>
-        <div class="wrap-hero">
-          <div class="eyebrow">Your year in music</div>
-          <h2 id="wrappedTitle">FREEWAVE <em>Wrapped</em></h2>
-          <p id="wrappedSub">Every song you play is counted here — minutes, top artists, top songs, your listening personality. Your data lives only on this phone, encrypted, separate from every other user. Nobody sells it, nobody sees it but you.</p>
+        <div class="recap-cover">
+          <small>FREEWAVE ✦ ALL TIME</small>
+          <h2>Your<br>Wrapped</h2>
+          <p id="recapSince"></p>
+          <button id="startRecap"></button>
+        </div>
+        <div class="recap-tools">
+          <h2>By the numbers</h2>
+          <button id="shareWrapped">↓ Save share card</button>
+        </div>
+        <div id="wrappedBody"></div>
+        <details class="wrap-box">
+          <summary>Listening data &amp; privacy</summary>
           <p id="vaultStatus" style="color:var(--lime);font-weight:700;font-size:13px;margin-top:12px">Encrypted on this device</p>
           <div class="hero-cta" style="margin-top:22px">
-            <button class="btn btn-lime" id="shareWrapped">Download share card</button>
+
             <button class="btn btn-ghost" id="exportData">Export my data</button>
             <button class="btn btn-ghost" id="deleteData">Delete my data</button>
             <button class="btn btn-ghost" id="pinBtn">Set a PIN lock</button>
           </div>
-        </div>
-        <div id="wrappedBody"></div>
+        </details>
       </div>
 
       <!-- LIKED -->
@@ -411,6 +419,16 @@
     <p id="unlockErr" style="color:#ff7a6b;font-size:13px;margin-top:12px;min-height:18px"></p>
   </div>
 </div>
+<dialog id="recap" aria-label="Your Freewave Wrapped">
+  <div id="storyProgress"></div>
+  <header><b>FREEWAVE ✦ WRAPPED</b><button id="storyPause"></button><button id="storyClose" aria-label="Close recap">✕</button></header>
+  <div id="storyFrame" aria-live="polite"></div>
+  <div class="story-nav">
+    <button id="storyBack" aria-label="Previous slide">←</button>
+    <span id="storyIndex"></span>
+    <button id="storyNext" aria-label="Next slide">→</button>
+  </div>
+</dialog>
 <dialog id="mixStudio" aria-labelledby="studioTitle">
   <form method="dialog"><button aria-label="Close mix studio" class="icon-btn">✕</button></form>
   <h2 id="studioTitle">Mix Studio</h2>
@@ -426,16 +444,17 @@
 <audio id="audio" preload="auto"></audio>
 <audio id="audioEq" preload="auto"></audio>
 
-<script src="freewave-filter.js?v=1797523503"></script>
-<script src="catalog.js?v=1797523503"></script>
-<script src="freewave-search.js?v=1797523503"></script>
-<script src="app.js?v=1797523503"></script>
-<script src="extras.js?v=1797523503"></script>
-<script src="design-home.js?v=1797523503"></script>
-<script src="design-carousel.js?v=1797523503"></script>
-<script src="design-artist-daylist.js?v=1797523503"></script>
-<script src="blend-lyrics.js?v=1797523503"></script>
-<script src="stats-search.js?v=1797523503"></script>
+<script src="freewave-filter.js?v=1797523504"></script>
+<script src="catalog.js?v=1797523504"></script>
+<script src="freewave-search.js?v=1797523504"></script>
+<script src="recap.js"></script>
+<script src="app.js?v=1797523504"></script>
+<script src="extras.js?v=1797523504"></script>
+<script src="design-home.js?v=1797523504"></script>
+<script src="design-carousel.js?v=1797523504"></script>
+<script src="design-artist-daylist.js?v=1797523504"></script>
+<script src="blend-lyrics.js?v=1797523504"></script>
+<script src="stats-search.js?v=1797523504"></script>
 <script src="design-desktop.js"></script>
 <script src="studio.js"></script>
 </body>

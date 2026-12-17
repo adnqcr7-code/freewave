@@ -441,14 +441,6 @@ function streakDays(){
   while(wrapped.days[d.toISOString().slice(0,10)]){streak++;d.setDate(d.getDate()-1)}
   return streak;
 }
-function personaLine(topArtist){
-  const h=wrapped.hours, night=(h[22]||0)+(h[23]||0)+(h[0]||0)+(h[1]||0)+(h[2]||0);
-  const total=wrapped.totalSecs||1;
-  if(night/total>0.45)return 'You are a <em>night listener</em> — most of your music happens after 10pm.';
-  if(topArtist&&topArtist[1].secs/total>0.4)return 'Loyal to the core — <em>'+esc(topArtist[0])+'</em> is basically your whole personality.';
-  if(wrapped.skips>wrapped.plays*0.5)return 'You are a <em>skip machine</em> — if it does not hit in 20 seconds, it is gone.';
-  return 'Balanced ears — you spread your minutes across artists instead of looping one.';
-}
 function rankRows(entries,isTrack){
   if(!entries.length)return '<p style="color:var(--muted);font-size:14px;line-height:1.55">Play some songs and this fills in.</p>';
   const max=entries[0][1].secs||1;
@@ -459,8 +451,7 @@ function rankRows(entries,isTrack){
     <span class="mins">${minsOf(v.secs)} min</span></div>`).join('');
 }
 function renderWrapped(){
-  const year=new Date().getFullYear();
-  $('#wrappedTitle').innerHTML='Your '+year+' <em>Wrapped</em>';
+  recap.update();
   const artists=topEntries(wrapped.artists,5), tracks=topEntries(wrapped.tracks,5);
   const totalMin=minsOf(wrapped.totalSecs);
   const monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -479,7 +470,7 @@ function renderWrapped(){
       <div class="wrap-box"><h3>Top songs</h3>${rankRows(tracks,true)}</div>
     </div>
     <div class="wrap-cols">
-      <div class="wrap-box"><h3>Your listening personality</h3><p class="persona">${wrapped.plays?personaLine(artists[0]):'Play your first song and we will figure you out.'}</p></div>
+      <div class="wrap-box"><h3>Your listening personality</h3><p class="persona">${wrapped.plays?recap.personality().map(esc).join(" · "):'Play your first song and we will figure you out.'}</p></div>
       <div class="wrap-box"><h3>When you listen</h3>
         <p style="color:var(--muted);line-height:1.7;font-size:14.5px">
         Biggest month: <b style="color:var(--text)">${topMonth?monthNames[+topMonth[0].slice(5)-1]+' · '+minsOf(topMonth[1])+' min':'—'}</b><br>
@@ -487,27 +478,6 @@ function renderWrapped(){
         Counting since: <b style="color:var(--text)">${new Date(wrapped.since).toLocaleDateString()}</b></p></div>
     </div>`;
 }
-$('#shareWrapped').onclick=()=>{
-  const artists=topEntries(wrapped.artists,3), tracks=topEntries(wrapped.tracks,1);
-  const c=document.createElement('canvas');c.width=1080;c.height=1350;
-  const x=c.getContext('2d');
-  x.fillStyle='#0a0a0b';x.fillRect(0,0,1080,1350);
-  x.fillStyle='#c6f24e';x.font='800 44px system-ui';x.fillText('FREEWAVE WRAPPED',70,120);
-  x.fillStyle='#f5f3ec';x.font='850 96px system-ui';
-  x.fillText(minsOf(wrapped.totalSecs).toLocaleString()+' minutes',70,260);
-  x.font='600 40px system-ui';x.fillStyle='#a7a49b';
-  x.fillText(wrapped.plays+' songs · '+Object.keys(wrapped.artists).length+' artists',70,330);
-  x.fillStyle='#c6f24e';x.font='800 38px system-ui';x.fillText('TOP ARTISTS',70,470);
-  x.fillStyle='#f5f3ec';x.font='750 58px system-ui';
-  artists.forEach(([name],i)=>x.fillText((i+1)+'. '+name.slice(0,26),70,560+i*92));
-  if(tracks.length){x.fillStyle='#c6f24e';x.font='800 38px system-ui';x.fillText('TOP SONG',70,900);
-    x.fillStyle='#f5f3ec';x.font='750 58px system-ui';x.fillText(tracks[0][1].title.slice(0,26),70,990);
-    x.font='600 40px system-ui';x.fillStyle='#a7a49b';x.fillText(tracks[0][1].artist.slice(0,30),70,1055);}
-  x.fillStyle='#c6f24e';x.font='750 36px system-ui';
-  x.fillText('freewave-lol-7097.vercel.app',70,1240);
-  const a=document.createElement('a');a.download='freewave-wrapped.png';a.href=c.toDataURL('image/png');a.click();
-  toast('Share card downloaded');
-};
 $('#exportData').onclick=()=>{
   const blob=new Blob([JSON.stringify(wrapped,null,2)],{type:'application/json'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='freewave-my-data.json';a.click();
