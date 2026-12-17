@@ -1,150 +1,169 @@
-/* ============================================================
-   FREEWAVE studio round 2 — ARTIST PAGES + DAYLIST
-   Concept build (copy only, not live).
-   Hooks into existing globals: CATALOG, LISTS, liked, followed,
-   wrapped, playlists, playList, renderRows, renderCards,
-   similarSongs, genreTracks, seededShuffle, artistKey, esc, $.
-   Merge: include this file after app.js, add the two HTML
-   blocks (daylist section + artist pane), append the CSS block,
-   and the 4 small app.js edits listed in MERGE-NOTES.md.
-   ============================================================ */
-
-/* ---------- view history: back button that actually goes back ---------- */
+/* Artist pages. Popularity is local to the listener, not a global chart. */
 let fwPrevView='home', fwCurrentView='home';
 const _fwShowView=showView;
 showView=function(v){
-  if(v!==fwCurrentView){ if(fwCurrentView!=='artist')fwPrevView=fwCurrentView; fwCurrentView=v; }
+  if(v!==fwCurrentView){
+    if(fwCurrentView!=='artist')fwPrevView=fwCurrentView;
+    fwCurrentView=v;
+  }
   _fwShowView(v);
+  if(v==='artist')$('#pageName').textContent='Artist';
 };
-addEventListener('popstate',()=>{
-  if(fwCurrentView==='artist')showView(fwPrevView||'home');
+addEventListener('popstate',event=>{
+  if(fwCurrentView!=='artist')return;
+  if(event.state?.fwArtist)openArtist(event.state.fwArtist,false);
+  else showView(fwPrevView);
 });
 
-/* ============================================================
-   ARTIST PAGE
-   ============================================================ */
-function artistTracks(name){
-  const key=name.toLowerCase();
-  const primary=[], featured=[];
-  halalOnly(CATALOG).forEach((t,i)=>{
-    if(artistKey(t.artist).toLowerCase()===key)primary.push({t,i});
-    else if(t.artist.toLowerCase().includes(key))featured.push({t,i});
-  });
-  // rank: your plays first, then liked, then catalog order (biggest songs sit early)
-  const rank=o=>{
-    const w=(wrapped.tracks||{})[o.t.id];
-    return (w?Math.min(w.plays,20)*100+Math.min(w.secs,600):0)
-      +(isLiked(o.t.id)?500:0)-o.i;
-  };
-  primary.sort((a,b)=>rank(b)-rank(a));
-  featured.sort((a,b)=>rank(b)-rank(a));
-  return {primary:primary.map(o=>o.t),featured:featured.map(o=>o.t)};
+const artistCredits=credit=>credit.split(/\s+(?:ft\.?|feat\.?|&|x)\s+|,\s+/i).map(s=>s.trim()).filter(Boolean);
+const artistPlays=t=>wrapped.tracks[t.id]?.plays||0;
+const artistRank=(a,b)=>artistPlays(b)-artistPlays(a)||
+  Number(isLiked(b.id))-Number(isLiked(a.id))||
+  (wrapped.tracks[b.id]?.secs||0)-(wrapped.tracks[a.id]?.secs||0);
+
+function artistNeighbors(tracks,pool,name){
+  const collaborators=new Set(),categories=new Set(),tags=new Set();
+  for(const t of tracks){
+    artistCredits(t.artist).forEach(c=>collaborators.add(c.toLowerCase()));
+    songCats(t).forEach(c=>{if(c!=='uncategorized')categories.add(c)});
+    if(t.tag)tags.add(t.tag);
+  }
+  const artists=new Map();
+  for(const t of pool){
+    const artist=artistCredits(t.artist)[0];
+    if(!artist)continue;
+    const key=artist.toLowerCase();
+    if(key===name.toLowerCase())continue;
+    const score=(collaborators.has(key)?10:0)+(tags.has(t.tag)?3:0)+
+      songCats(t).filter(c=>categories.has(c)).length*2;
+    if(!score)continue;
+    const prev=artists.get(key);
+    if(!prev||score>prev.score||(prev.score===score&&t.art?.startsWith('assets/')))
+      artists.set(key,{artist,t,score});
+  }
+  return [...artists.values()].sort((a,b)=>b.score-a.score).slice(0,8);
 }
-function artistPlays(name){
-  const key=name.toLowerCase(); let plays=0,secs=0;
-  Object.entries(wrapped.artists||{}).forEach(([a,v])=>{
-    if(artistKey(a).toLowerCase()===key){plays+=v.plays||0;secs+=v.secs||0}
-  });
-  return {plays,secs};
-}
+
 let openArtistName=null;
 function openArtist(name,push=true){
-  name=artistKey(String(name||'').trim());
+  name=artistCredits(String(name||''))[0];
   if(!name||name.toLowerCase()==='your file')return;
-  const {primary,featured}=artistTracks(name);
-  const all=[...primary,...featured];
+  const key=name.toLowerCase();
+  const pool=halalOnly(CATALOG);
+  const all=pool.filter(t=>artistCredits(t.artist).some(a=>a.toLowerCase()===key)).sort(artistRank);
   if(!all.length){toast('No songs by '+name+' in the library yet');return}
+  if(fwCurrentView==='artist'&&openArtistName===name)push=false;
   openArtistName=name;
-  const hero=primary.find(t=>t.art&&t.art.startsWith('assets/'))||primary[0]||all[0];
-  const art=hero&&hero.art;
-  const likedCount=all.filter(t=>isLiked(t.id)).length;
-  const mine=artistPlays(name);
-  const isFollowing=followed.some(x=>x.toLowerCase()===name.toLowerCase());
-  const top=primary.slice(0,5);
-  const similar=similarSongs(primary[0]||all[0],new Set(all.map(t=>t.id))).slice(0,8);
-  // fans-also-like chips: main artists of the similar pool
-  const alsoLike=[...new Set(similar.map(t=>artistKey(t.artist)))]
-    .filter(a=>a.toLowerCase()!==name.toLowerCase()).slice(0,6);
-
-  $('#artistDetail').innerHTML=`
+  const local=all.find(t=>t.art?.startsWith('assets/'));
+  const hero=local||all[0];
+  const plays=all.reduce((sum,t)=>sum+artistPlays(t),0);
+  const isFollowing=followed.some(x=>x.toLowerCase()===key);
+  const solo=all.filter(t=>artistCredits(t.artist).length===1);
+  const collabs=all.filter(t=>artistCredits(t.artist).length>1);
+  const neighbors=artistNeighbors(all,pool,name);
+  const detail=$('#artistDetail');
+  detail.innerHTML=`
     <div class="artist-hero">
-      ${art?`<div class="artist-hero-bg" style="background-image:url('${esc(art)}')"></div>`:''}
+      <img class="artist-hero-bg" alt="" src="${esc(hero.art||'assets/moonlight.webp')}">
       <button class="artist-back" data-artist-back aria-label="Back">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 5.5-6 6.5 6 6.5"/></svg>
       </button>
       <div class="artist-hero-inner">
-        ${art?`<img class="artist-hero-pfp" src="${esc(art)}" alt="">`
-             :`<span class="artist-hero-pfp noart">${noteSVG}</span>`}
-        <div style="min-width:0">
+        <div class="artist-info">
           <div class="eyebrow">Artist</div>
           <h2>${esc(name)}</h2>
-          <p>${all.length} song${all.length===1?'':'s'} on FREEWAVE
-             ${likedCount?' · '+likedCount+' in your Liked Songs':''}
-             ${mine.plays?' · you played them '+mine.plays+' time'+(mine.plays===1?'':'s'):''}</p>
+          <p>${all.length} song${all.length===1?'':'s'} on Freewave${plays?' · '+plays+' play'+(plays===1?'':'s')+' by you':''}</p>
         </div>
+        <div class="artist-sleeve" aria-hidden="true"><img src="${esc(hero.art||'assets/logo.png')}" alt=""></div>
       </div>
     </div>
     <div class="pl-actions artist-actions">
       <button class="btn btn-lime" id="artistPlay">${playSVG} Play</button>
       <button class="btn btn-ghost" id="artistShuffle">Shuffle</button>
-      <button class="btn ${isFollowing?'btn-lime':'btn-ghost'}" id="artistFollow">${isFollowing?'Following':'Follow'}</button>
+      <button class="btn btn-ghost" id="artistFollow" aria-pressed="${isFollowing}">${isFollowing?'Following':'Follow'}</button>
     </div>
     <section>
-      <div class="sec-head"><div><h2>Top songs</h2><p>Ranked by your plays, your likes, then the big ones.</p></div></div>
+      <div class="sec-head"><div><h2>Popular</h2><p>${plays?'Your most played tracks first.':'Catalog picks. Your plays and likes shape this list.'}</p></div></div>
       <div class="rows" id="artistTopRows"></div>
     </section>
-    ${similar.length?`<section>
-      <div class="sec-head"><div><h2>More like ${esc(name)}</h2><p>Same energy, different artists.</p></div></div>
-      ${alsoLike.length?`<div class="chips" style="margin-bottom:14px">${alsoLike.map(a=>
-        `<button data-artist-link="${esc(a)}">${esc(a)}</button>`).join('')}</div>`:''}
-      <div class="rows" id="artistSimilarRows"></div>
-    </section>`:''}
     <section>
-      <div class="sec-head"><div><h2>Discography</h2><p>Everything by ${esc(name)} in the library${featured.length?', features included':''}.</p></div></div>
+      <div class="sec-head"><h2>Discography</h2>
+        <select aria-label="Sort discography" id="artistSort">
+          <option value="rank">Popular</option><option value="title">Title A–Z</option>
+        </select>
+      </div>
+      ${solo.length&&collabs.length?`<div class="chips" id="artistFilters">
+        <button data-credit="all">All · ${all.length}</button>
+        <button data-credit="solo">Solo · ${solo.length}</button>
+        <button data-credit="collabs">Collaborations · ${collabs.length}</button>
+      </div>`:''}
       <div class="cards artist-disc" id="artistDiscCards"></div>
-    </section>`;
+    </section>
+    ${neighbors.length?`<section>
+      <div class="sec-head"><h2>Related artists</h2></div>
+      <div class="artist-neighbors">${neighbors.map(({artist,t})=>
+        `<button data-artist-link="${esc(artist)}"><img alt="" loading="lazy" src="${esc(t.art||'assets/logo.png')}"><b>${esc(artist)}</b></button>`).join('')}</div>
+    </section>
+    <section>
+      <div class="sec-head"><h2>More like ${esc(name)}</h2></div>
+      <div class="rows" id="artistSimilarRows"></div>
+    </section>`:''}`;
 
-  renderRows($('#artistTopRows'),top,'artist-top','');
-  if(similar.length)renderRows($('#artistSimilarRows'),similar,'artist-similar','');
-  renderCards($('#artistDiscCards'),all,'artist-disc');
+  // Use the full queue when a top track is clicked, even if the list shows five.
+  renderRows($('#artistTopRows'),all.slice(0,5),'artist-top','');
+  LISTS['artist-top']=all;
+  if(neighbors.length)renderRows($('#artistSimilarRows'),neighbors.map(n=>n.t),'artist-similar','');
 
-  $('#artistPlay').onclick=()=>{playList(all,0);toast('Playing '+name)};
+  let filter='all';
+  function renderDiscography(){
+    const tracks={all,solo,collabs}[filter].slice();
+    if($('#artistSort').value==='title')tracks.sort((a,b)=>a.title.localeCompare(b.title));
+    renderCards($('#artistDiscCards'),tracks,'artist-disc');
+    detail.querySelectorAll('[data-credit]').forEach(btn=>{
+      btn.setAttribute('aria-pressed',btn.dataset.credit===filter);
+    });
+  }
+  detail.querySelectorAll('[data-credit]').forEach(btn=>{
+    btn.onclick=()=>{filter=btn.dataset.credit;renderDiscography()};
+  });
+  $('#artistSort').onchange=renderDiscography;
+  renderDiscography();
+
+  $('#artistPlay').onclick=()=>playList(all,0);
   $('#artistShuffle').onclick=()=>{
     shuffle=true;$('#shuffleBtn').classList.add('on');
-    playList(all,Math.floor(Math.random()*all.length));toast('Shuffling '+name);
+    playList(all,Math.floor(Math.random()*all.length));
   };
   $('#artistFollow').onclick=()=>{
     const btn=$('#artistFollow');
-    if(followed.some(x=>x.toLowerCase()===name.toLowerCase())){
-      followed=followed.filter(x=>x.toLowerCase()!==name.toLowerCase());
-      btn.textContent='Follow';btn.className='btn btn-ghost';
-      toast('Unfollowed '+name);
-    }else{
-      followed.push(name);
-      btn.textContent='Following';btn.className='btn btn-lime';
-      toast('Following '+name+' — they are in Made for you now');
-    }
+    const active=followed.some(x=>x.toLowerCase()===key);
+    if(active)followed=followed.filter(x=>x.toLowerCase()!==key);
+    else followed.push(name);
+    btn.textContent=active?'Follow':'Following';
+    btn.setAttribute('aria-pressed',!active);
     store.set('fw_followed',followed);
-    renderAlbumsLike(); renderMadeForYou();
+    renderAlbumsLike();renderMadeForYou();
+    toast((active?'Unfollowed ':'Following ')+name);
   };
   if(push)try{history.pushState({fwArtist:name},'')}catch{}
   showView('artist');
 }
 
-/* tap artist name/card anywhere */
 document.addEventListener('click',e=>{
-  const back=e.target.closest('[data-artist-back]');
-  if(back){showView(fwPrevView||'home');return}
+  if(e.target.closest('[data-artist-back]')){
+    if(history.state?.fwArtist)history.back();
+    else showView(fwPrevView);
+    return;
+  }
   const link=e.target.closest('[data-artist-link]');
   if(link){
-    e.preventDefault(); e.stopPropagation();
-    // from Now Playing: close it first so the page is visible
+    e.preventDefault();e.stopPropagation();
     if(!$('#nowPlaying').hidden)closeNowPlaying();
     openArtist(link.dataset.artistLink);
   }
-},true); // capture: beat the row/card play handlers
+},true);
 
-/* ============================================================
+/*
    DAYLIST — changes with the time of day
    ============================================================ */
 const DAYPARTS=[

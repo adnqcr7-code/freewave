@@ -1,0 +1,24 @@
+.month-insights{margin-top:18px}
+.month-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.month-head h3{margin:0}
+#monthSelect,#watchMonth{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:20px;padding:9px 13px;font:600 14px var(--font-body,system-ui)}
+#monthSelect option{background:var(--bg)}
+#monthlySummary{margin-top:16px;overflow-wrap:anywhere}
+#monthlySummary b{font-size:clamp(24px,3vw,38px);letter-spacing:-.05em}
+#monthlySummary p{color:var(--muted);font-size:14px;margin-top:5px}
+#trendChart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:18px 0}
+#trendChart button{display:flex;flex-direction:column;justify-content:end;align-items:center;height:115px;color:var(--muted);font-size:12px;gap:6px}
+#trendChart button:disabled{opacity:.6;cursor:default}
+#trendChart i{display:block;width:min(70%,52px);border-radius:8px;background:var(--text);opacity:.42}
+#trendChart button:last-child i,#trendChart button:hover i{background:var(--lime);opacity:1}
+#watchMonth{background:var(--lime);color:var(--lime-ink);margin-bottom:24px;min-height:44px}
+#monthBadges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#monthBadges div{display:grid;padding:12px;gap:8px;background:var(--panel2);border-radius:14px;font-size:14px}
+#monthBadges strong{font-size:clamp(15px,1.4vw,22px)}
+#monthBadges progress{width:100%;height:7px;accent-color:var(--lime)}
+#monthBadges small{color:var(--muted)}
+@media(max-width:500px){
+  .month-insights{padding:14px}
+  #monthBadges{gap:5px}
+  #monthBadges div{padding:8px;font-size:12px}
+}

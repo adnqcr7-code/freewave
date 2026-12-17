@@ -1,0 +1,37 @@
+#npArt.visualizing .tonearm{display:none}
+#npArt.visualizing .vinyl{visibility:hidden}
+#soundOrbit{position:absolute;inset:0;margin:auto;width:min(100%,78vw,400px);height:100%;object-fit:contain;cursor:pointer}
+#npArt.visualizing:after{content:attr(data-effect);position:absolute;bottom:0;font-size:12px;letter-spacing:.04em;color:var(--muted)}
+#nowPlaying .np-share-row{gap:6px;flex-wrap:wrap}
+#nowPlaying .np-radio-pill{padding:8px 14px;font-size:14px}
+#nowPlaying .np-radio-pill[aria-pressed=true]{background:var(--text);color:var(--bg)}
+#nowPlaying.focus-listening #npLyricsCard,#nowPlaying.focus-listening .np-chips,
+#nowPlaying.focus-listening #npShare,#nowPlaying.focus-listening #npRadioPill{display:none}
+#nowPlaying.focus-listening:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:safe center}
+#nowPlaying.focus-listening>*{width:min(100%,450px)}
+#nowPlaying.focus-listening .np-top{width:100%}
+#nowPlaying.focus-listening .np-share-row{justify-content:center;gap:12px}
+#nowPlaying.focus-listening .vinyl{width:min(74vw,42vh,390px)}
+#nowPlaying .np-meta{padding-top:6px}
+#nowPlaying .np-play,.player .play-main{box-shadow:0 6px 36px var(--tint)}
+#nowPlaying .np-seek .on{background:var(--song-accent,var(--lime))}
+#flowOpen{box-shadow:0 4px 18px #05042021}
+@media(max-width:540px){
+  .home-head{display:grid;grid-template-columns:1fr 1fr}
+  .home-head #homeChips{grid-column:1/-1;min-width:0}
+  #nowPlaying .np-radio-pill{font-size:13px;padding:7px 10px}
+}
+@media(min-width:761px){
+  .player .now{min-width:0}
+  .player .now img,.player .now .noart{border-radius:12px}
+  .player .pill-btn{border-color:transparent}
+}
+@media(prefers-reduced-motion:no-preference){
+  body[data-anim-mode=on] :is(.player,.np-play,.card,.rail-rec,.np-radio-pill,#flowOpen,#mixOpen){transition:background .28s,box-shadow .35s,transform .28s cubic-bezier(.2,.9,.35,1.4)}
+  body[data-anim-mode=on] :is(.np-play,.play-main,.card,#flowOpen,#mixOpen):active{transform:scale(.95)}
+  body[data-anim-mode=on] #nowBox img{animation:art-enter .38s cubic-bezier(.22,.95,.28,1)}
+  @keyframes art-enter{from{transform:scale(.8) translateY(8px);opacity:.25}}
+}
+@media(max-width:760px){
+  .cz-home>section:not(#heroSection):not(.arrivals){content-visibility:auto;contain-intrinsic-height:auto 300px}
+}

@@ -1,0 +1,18 @@
+#wordTools{margin:14px 0;padding:14px;border:1px solid var(--line);border-radius:var(--radius);font-size:14px}
+#wordTools label{font-size:13px;color:var(--muted)}
+#wordTools input{accent-color:var(--lime);vertical-align:middle}
+#wordTools summary{cursor:pointer;font-weight:650;padding:6px 0}
+#wordTools label:not([hidden])+details,#wordTools details details{margin-top:8px}
+#wordTools .wordLanguages:not([hidden]){display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
+#wordTools select,#wordTools textarea,#wordTools button{
+  font:inherit;padding:8px;border-radius:10px;border:1px solid var(--line);color:var(--text);background:var(--bg)}
+#wordTools select{min-width:0;flex:1}
+#wordTools textarea{width:100%;resize:vertical;margin-bottom:6px}
+#wordTools small{display:block;color:var(--muted);line-height:1.5}
+#wordTools button:not(#wordClear){background:var(--text);color:var(--bg);font-weight:650}
+#wordClear{margin-top:8px}
+#lyricsBody [data-translation]::after{content:attr(data-translation);display:block;unicode-bidi:plaintext;font-size:15px;font-weight:500;color:var(--muted);margin:4px 0 7px}
+#lyricsBody .lyric-line i,#npLyricsLines i{font-style:inherit}
+#lyricsBody .lyric-line .word-now,#npLyricsLines .word-now{
+  color:var(--bg);background:var(--text);box-shadow:0 0 0 .07em var(--text);
+  border-radius:.16em;box-decoration-break:clone;-webkit-box-decoration-break:clone}

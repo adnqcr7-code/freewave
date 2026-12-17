@@ -1,12 +1,37 @@
-const CACHE='freewave-v7';
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(['./','./index.html','./style.css','./app.js','./appearance.js','./assets/logo.png','./catalog.js','./freewave-filter.js','./freewave-search.js','./manifest.webmanifest','./assets/icon-192.png','./assets/icon-512.png'].map(u=>c.add(u)))).then(()=>self.skipWaiting()))});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
-self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET')return;
-  e.respondWith(fetch(e.request).then(r=>{
-    if(r.ok&&new URL(e.request.url).origin===location.origin){
-      const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));
+const CACHE='freewave-v8';
+self.addEventListener('install',event=>{
+  event.waitUntil((async()=>{
+    const cache=await caches.open(CACHE);
+    const shell=await fetch('./index.html',{cache:'reload'});
+    if(!shell.ok)throw new Error('Freewave shell unavailable');
+    const html=await shell.clone().text();
+    const files=[...html.matchAll(/(?:src|href)="([\w./-]+\.(?:js|css)(?:\?v=\d+)?)"/g)].map(m=>m[1]);
+    await cache.addAll([...new Set(files),'./manifest.webmanifest','./assets/logo.png','./assets/moonlight.webp']);
+    await cache.put('./index.html',shell);
+    await self.skipWaiting();
+  })());
+});
+self.addEventListener('activate',event=>{
+  event.waitUntil((async()=>{
+    const keys=await caches.keys();
+    await Promise.all(keys.filter(k=>k.startsWith('freewave-v')&&k!==CACHE).map(k=>caches.delete(k)));
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('fetch',event=>{
+  const req=event.request,url=new URL(req.url);
+  if(req.method!=='GET'||url.origin!==location.origin||url.pathname.startsWith('/api/'))return;
+  const home=req.mode==='navigate' && ['/', '/index.html'].includes(url.pathname);
+  if(!home&&!/\.(js|css|jpg|png|webp|webmanifest|json)$/.test(url.pathname))return;
+  event.respondWith((async()=>{
+    const cache=await caches.open(CACHE);
+    const key=home?'./index.html':req;
+    try{
+      const response=await fetch(req);
+      if(response.ok&&response.status===200)await cache.put(key,response.clone()).catch(()=>{});
+      return response;
+    }catch{
+      return await cache.match(key)||Response.error();
     }
-    return r;
-  }).catch(()=>caches.match(e.request)));
+  })());
 });

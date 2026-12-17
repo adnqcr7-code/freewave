@@ -29,13 +29,36 @@ no skip limit, no account, no ads from FREEWAVE itself.
 - Encrypted local vault with optional PIN; your data stays on your phone
 - Phone + desktop layouts, installable PWA, keyboard controls
 
+## Discovery and listening
+
+- Open **Flow** on Home for swipeable suggestions, a daily mix, and deep cuts.
+  Picks use local likes, listening time, early skips, and passes during the session.
+  A preview requests a 30-second segment from the embedded YouTube player.
+- Open **Now Playing** and select **Focus** for a minimal view. Select
+  **Visualizer** to cycle through Orbit, Bloom, and off. Uploaded audio uses
+  a live spectrum. Other sources use ambient animation.
+- Crossfade works with consecutive direct audio tracks when shuffle is off.
+  YouTube embeds do not support this audio processing.
+- In Lyrics, word positions are estimated from synced line timestamps.
+  On-device translation depends on browser language support. You can also
+  paste translated lines.
+- Artist rankings reflect local plays and likes. Discographies show available
+  catalog tracks. Monthly Wrapped can show listening time for older months.
+  Detailed monthly rankings start when this version records plays.
+- Customize supports local photos and shareable setup links. Links exclude
+  uploaded wallpaper images and listening data. Recipients choose whether
+  to apply a shared setup.
+
 ## Tech
 
 Plain HTML/CSS/JavaScript, no build step. `index.html` + `style.css` +
 `app.js` and feature modules (`catalog.js`, `extras.js`, `design-*.js`, …).
-Song catalog and synced-lyrics data live in `songs.json` / `lyrics-*.json`.
-One small Vercel serverless function in `api/published.js`
-(`@vercel/blob` is the only dependency, see `package.json`).
+The bundled catalog lives in `catalog.js` and synced lyrics in `lyrics-*.json`.
+The Vercel function `api/published.js` uses `@vercel/blob` for public playlists.
+The optional `api/releases.js` function reads public YouTube artist feeds.
+Freewave checks on launch and every six hours while visible and online,
+skipping requests in data saver mode. Only recognized official releases are
+added to the current session. The bundled catalog works without the feed.
 Hosted on Vercel (`vercel.json`).
 
 ## Run locally
@@ -47,4 +70,4 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-The `api/` function only runs on Vercel; the app itself works without it.
+Run `node --test` for catalog and feed checks. Use Vercel for the optional API routes.

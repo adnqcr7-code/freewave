@@ -1,0 +1,27 @@
+/* Personal setups and local wallpaper */
+html[data-theme=frosted] body[data-wallpaper=local]::before {
+  background-image:var(--local-wall,var(--ambient-art));
+}
+#lookEditor .gallery-head{display:flex;align-items:baseline;justify-content:space-between}
+#lookEditor .gallery-head h3{margin-top:0}
+#lookGallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#lookGallery button{
+  min-height:99px;display:flex;flex-direction:column;justify-content:end;align-items:start;
+  padding:10px 8px;gap:3px;text-align:left;color:white;background-size:cover;background-position:center;
+  box-shadow:inset 0 0 0 1px #ffffff38;border-radius:14px;font:650 13px system-ui;
+}
+#lookGallery button:hover,#lookGallery button:focus-visible{outline:2px solid var(--text);outline-offset:1px}
+#lookGallery small{font-weight:500}
+#lookEditor #copyLook,#lookEditor #chooseWall{background:var(--text);color:var(--bg)}
+#lookEditor>small,#lookEditor output,#undoLook,#incomingLook p{font-size:13px;line-height:1.5;color:var(--muted)}
+#lookEditor output:empty{display:none}
+#lookEditor .lookRow{flex-wrap:wrap}
+#incomingLook{padding:6px 12px;border:1px solid var(--line);border-radius:16px;margin-bottom:14px}
+#incomingLook p{padding-left:12px;border-left:6px solid}
+#manualLook{width:100%;background:var(--panel2);border:1px solid var(--line);color:inherit;border-radius:12px;padding:10px}
+@media(max-width:420px){
+  #lookGallery{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #lookGallery button{min-height:75px}
+  #lookEditor label{flex-wrap:wrap}
+  #lookEditor select{max-width:100%}
+}

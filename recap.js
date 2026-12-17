@@ -9,19 +9,142 @@ const recap = (() => {
   const time = secs => secs < 60 ? [Math.ceil(secs), 'seconds'] : [minsOf(secs), 'minutes'];
   const count = (n, word) => n.toLocaleString() + ' ' + word + (n === 1 ? '' : 's');
 
-  function personality() {
-    const total = wrapped.totalSecs;
-    const best = topEntries(wrapped.artists, 1)[0];
-    const night = [22,23,0,1,2].reduce((sum,h) => sum + (wrapped.hours[h] || 0), 0);
-    if (!total || wrapped.plays < 3) return ['Opening act', 'Your first few plays are setting the tone.'];
+  function personality(data = wrapped) {
+    const total = data.totalSecs;
+    const best = topEntries(data.artists, 1)[0];
+    const night = [22,23,0,1,2].reduce((sum,h) => sum + (data.hours[h] || 0), 0);
+    if (!total || data.plays < 3) return ['Opening act', 'Your first few plays are setting the tone.'];
     if (night / total > .45) return ['Night owl', Math.round(night / total * 100) + '% of your listening happens between 10 PM and 3 AM.'];
     if (best && best[1].secs / total > .4) return ['Superfan', best[0] + ' got ' + Math.round(best[1].secs / total * 100) + '% of your listening time.'];
-    if (Object.keys(wrapped.tracks).length > wrapped.plays * .7)
-      return ['Song scout', 'You found ' + count(Object.keys(wrapped.tracks).length,'different track') + ' in ' + count(wrapped.plays,'play') + '.'];
-    return ['Repeat DJ', count(wrapped.plays - Object.keys(wrapped.tracks).length,'play') + ' went to songs you’d heard before.'];
+    if (Object.keys(data.tracks).length > data.plays * .7)
+      return ['Song scout', 'You found ' + count(Object.keys(data.tracks).length,'different track') + ' in ' + count(data.plays,'play') + '.'];
+    return ['Repeat DJ', count(data.plays - Object.keys(data.tracks).length,'play') + ' went to songs you’d heard before.'];
+  }
+
+  function monthId(date, offset = 0) {
+    const d = new Date(date.getFullYear(), date.getMonth()+offset, 1);
+    return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  }
+  const monthDate = key => new Date(key+'-01T12:00:00');
+  const monthTitle = key => monthDate(key).toLocaleDateString(undefined,{month:'long',year:'numeric'});
+  const duration = secs => {
+    const [val,unit] = time(secs);
+    return count(val,unit.slice(0,-1));
+  };
+
+  // Keep small counts keyed by song ID. Reuse existing song metadata in the vault.
+  function logMonth(track,date,seconds) {
+    const key = monthId(date);
+    const history = wrapped.monthDetails ||= {};
+    const month = history[key] ||= {tracks:{},hours:Array(24).fill(0),start:date.getTime()};
+    const song = month.tracks[track.id] ||= {plays:0,secs:0};
+    // A song can keep playing through midnight into the next month.
+    if (!seconds || !song.plays) song.plays++;
+    song.secs += seconds;
+    month.hours[date.getHours()] += seconds;
+  }
+
+  function monthlyData(key) {
+    const month = wrapped.monthDetails?.[key];
+    const tracks = Object.create(null), artists = Object.create(null);
+    const totalSecs = wrapped.months[key];
+    let plays = 0, measured = 0;
+    for (const [id,counts] of Object.entries(month?.tracks || {})) {
+      const song = wrapped.tracks[id];
+      if (!song || !counts.secs) continue;
+      tracks[id] = {...song,...counts};
+      const artist = artists[song.artist] ||= {plays:0,secs:0,art:song.art};
+      artist.secs += counts.secs;
+      artist.plays += counts.plays;
+      plays += counts.plays;
+      measured += counts.secs;
+    }
+    return {tracks, artists, totalSecs, plays, hours:month?.hours || [], key,
+      partial:measured < totalSecs, start:month?.start};
+  }
+
+  function trendText(key) {
+    const previous = wrapped.months[monthId(monthDate(key),-1)];
+    if (!previous) return 'No listening time recorded for the previous month.';
+    const change = wrapped.months[key]-previous;
+    const period = key === monthId(new Date()) ? ' so far compared with last month’s total.' : ' than the previous month.';
+    return change ? duration(Math.abs(change)) + (change>0?' more':' less') + period : 'The same total as the previous month.';
+  }
+
+  const insights = document.createElement('section');
+  insights.className = 'wrap-box month-insights';
+  insights.innerHTML = `<div class="month-head"><h3>Monthly Wrapped</h3>
+    <select aria-label="Recap month" id="monthSelect"></select></div>
+    <div id="monthlySummary"></div>
+    <div id="trendChart"></div>
+    <button id="watchMonth">▶︎ Watch month</button>
+    <h3>All-time milestones</h3><div id="monthBadges"></div>`;
+  document.querySelector('.recap-cover').after(insights);
+  const monthSelect = el('monthSelect');
+  monthSelect.onchange = showMonth;
+
+  function showMonth() {
+    const key = monthSelect.value;
+    if (!key) return;
+    const month = monthlyData(key);
+    const top = topEntries(month.tracks,1)[0]?.[1];
+    const note = month.partial ? (month.start
+      ? 'Rankings since '+new Date(month.start).toLocaleDateString()
+      : 'Only listening time is available for this month.') : '';
+    el('monthlySummary').innerHTML = `<b>${duration(month.totalSecs)}</b>
+      <p>${trendText(key)}</p>
+      ${top ? '<p>Top song · '+esc(top.title)+' by '+esc(top.artist)+'</p>' : ''}
+      ${note ? '<p>'+note+'</p>' : ''}`;
+    const keys = Array.from({length:6},(_,i) => monthId(monthDate(key), i-5));
+    const peak = Math.max(...keys.map(k=>wrapped.months[k] || 0),1);
+    el('trendChart').innerHTML = keys.map(k => {
+      const secs = wrapped.months[k] || 0;
+      const label = monthTitle(k)+' · '+duration(secs);
+      return `<button data-month="${k}" aria-label="${label}" title="${label}" ${secs?'':'disabled'}>
+        <i style="height:${Math.max(3,100*secs/peak)}%"></i>
+        ${monthDate(k).toLocaleDateString(undefined,{month:'short'})}</button>`;
+    }).join('');
+  }
+  el('trendChart').onclick = e => {
+    const key = e.target.closest('button')?.dataset.month;
+    if (key && wrapped.months[key]) {
+      monthSelect.value=key;
+      showMonth();
+      monthSelect.focus({preventScroll:true});
+    }
+  };
+  el('watchMonth').onclick = () => openStory(monthlyData(monthSelect.value));
+
+  function updateInsights() {
+    const keys = Object.keys(wrapped.months).filter(k=>/^\d{4}-\d{2}$/.test(k) && wrapped.months[k]>0).sort().reverse();
+    insights.hidden = !keys.length;
+    if (!keys.length) {
+      monthSelect.replaceChildren();
+      for (const id of ['monthlySummary','trendChart','monthBadges']) el(id).replaceChildren();
+      return;
+    }
+    if (keys.join() !== Array.from(monthSelect.options,o=>o.value).join()) {
+      const previous = monthSelect.value;
+      monthSelect.replaceChildren(...keys.map(key=>new Option(monthTitle(key),key)));
+      if (keys.includes(previous)) monthSelect.value = previous;
+    }
+    showMonth();
+    const badges = [
+      ['Artists',Object.keys(wrapped.artists).length,[5,10,25,50,100,250]],
+      ['Hours',Math.floor(wrapped.totalSecs/3600),[1,10,25,50,100,500]],
+      ['Songs',Object.keys(wrapped.tracks).length,[10,25,50,100,250,500]]
+    ];
+    el('monthBadges').innerHTML = badges.map(([title,amount,goals])=>{
+      const next = goals.find(g=>g>amount);
+      const earned = goals.filter(g=>g<=amount).pop();
+      return `<div><b>${title}</b><strong>${earned?'✦ '+earned:'☆'}</strong>
+        <progress aria-label="${title}" max="${next || amount}" value="${amount}"></progress>
+        <small>${next?amount+' / '+next:'All unlocked'}</small></div>`;
+    }).join('');
   }
 
   function update() {
+    updateInsights();
     const ready = wrapped.totalSecs > 0;
     el('recapSince').textContent = ready ? since() : 'Play a song to unlock your story.';
     el('startRecap').textContent = ready ? '▶︎  Watch my story' : 'Find a song →';
@@ -37,21 +160,24 @@ const recap = (() => {
     </li>`).join('') + '</ol>';
   }
 
-  function snapshot() {
-    const artists = topEntries(wrapped.artists,5);
-    const songs = topEntries(wrapped.tracks,5);
-    const [value,unit] = time(wrapped.totalSecs);
-    const [type,reason] = personality();
-    const peak = Object.entries(wrapped.hours).sort((a,b) => b[1]-a[1])[0];
+  function snapshot(data) {
+    const artists = topEntries(data.artists,5);
+    const songs = topEntries(data.tracks,5);
+    const [value,unit] = time(data.totalSecs);
+    const [type,reason] = personality(data);
+    const peak = Object.entries(data.hours).sort((a,b) => b[1]-a[1])[0];
     const slides = [
-      ['violet', since(), 'Your<br>Wrapped', 'Turn it up. This one’s yours.'],
-      ['lime','You made time for music.',value.toLocaleString(),(value === 1 ? unit.slice(0,-1) : unit) + ' across ' + count(wrapped.plays,'play') + '.']
+      ['violet', data.key ? monthTitle(data.key) : since(), 'Your<br>Wrapped', 'Turn it up. This one’s yours.'],
+      ['lime','You made time for music.',value.toLocaleString(),(value === 1 ? unit.slice(0,-1) : unit) + (data.partial ? ' of music.' : ' across ' + count(data.plays,'play') + '.')]
     ];
+    if (data.key) slides.push(['sun','Listening trend',monthTitle(data.key),trendText(data.key)]);
+    if (data.partial && artists.length) slides.push(['blue','Your rankings','New stats','Song and artist breakdowns start on '+new Date(data.start).toLocaleDateString()+'.']);
     if (artists.length) slides.push(['pink','Ranked by listening time','Top artists','',rankings(artists,false)]);
     if (songs.length) slides.push(['blue','Ranked by listening time','Top songs','',rankings(songs,true)]);
-    if (peak) slides.push(['sun','Your peak listening hour',((+peak[0]%12)||12) + (+peak[0]>=12?' PM':' AM'),
+    if (peak && peak[1]) slides.push(['sun','Your peak listening hour',((+peak[0]%12)||12) + (+peak[0]>=12?' PM':' AM'),
       'Your speakers got their biggest workout around this time.']);
-    slides.push(['violet','Your listening personality',type,esc(reason)],
+    if (!data.partial) slides.push(['violet','Your listening personality',type,esc(reason)]);
+    slides.push(
       ['lime','That’s a wrap.', 'Keep the<br>receipt.', '',
         '<button id="saveStory">↓ Save share card</button><button id="againStory">↻ Replay</button>']);
     return slides;
@@ -91,16 +217,18 @@ const recap = (() => {
     el('storyPause').hidden = end;
     toggle(end || paused);
     if (end) {
-      el('saveStory').onclick = download;
+      el('saveStory').onclick = () => download(storyData);
       el('againStory').onclick = () => { paused = reduced(); show(0); };
     }
   }
   const step = delta => {
     if (index + delta >= 0 && index + delta < slides.length) show(index + delta);
   };
-  el('startRecap').onclick = () => {
-    if (!wrapped.totalSecs) return showView('search');
-    slides = snapshot();
+  let storyData;
+  el('startRecap').onclick = () => wrapped.totalSecs ? openStory(wrapped) : showView('search');
+  function openStory(data) {
+    storyData = data;
+    slides = snapshot(data);
     paused = reduced();
     dialog.showModal();
     show(0);
@@ -126,7 +254,7 @@ const recap = (() => {
     if (Math.abs(dx) > Math.max(50,Math.abs(touch.clientY-start.clientY))) step(dx<0 ? 1 : -1);
   };
 
-  async function download() {
+  async function download(data) {
     const c = document.createElement('canvas');
     c.width=1080; c.height=1350;
     const ctx = c.getContext('2d');
@@ -141,26 +269,28 @@ const recap = (() => {
       ctx.fillText(text,65,y,width);
     };
     const lime='#ccff00';
-    const [value,unit]=time(wrapped.totalSecs);
+    const [value,unit]=time(data.totalSecs);
     label('FREEWAVE',105,44,lime);
     label('Wrapped',212,85,'#fff',440);
-    label(since(),275,34);
+    label(data.key ? monthTitle(data.key) : since(),275,34);
     label(value.toLocaleString(),432,120,lime,400);
     label(value===1 ? unit.slice(0,-1) : unit,493,52);
     ctx.fillStyle='#141119'; ctx.fillRect(0,608,1080,742);
-    label('TOP ARTISTS',703,36,lime);
-    topEntries(wrapped.artists,3).forEach(([name],i)=>label((i+1)+'. '+name,792+i*78,58));
-    const song=topEntries(wrapped.tracks,1)[0];
+    if (Object.keys(data.artists).length) label('TOP ARTISTS',703,36,lime);
+    else if (data.key) label(trendText(data.key),860,46,lime);
+    topEntries(data.artists,3).forEach(([name],i)=>label((i+1)+'. '+name,792+i*78,58));
+    const song=topEntries(data.tracks,1)[0];
     if (song) {
       label('TOP SONG',1040,36,lime);
       label(song[1].title+' · '+song[1].artist,1120,52);
     }
-    label(personality()[0]+' ✦ '+count(wrapped.plays,'play'),1270,54,'#ff59bd');
+    if (data.partial) label(data.start ? 'Rankings since '+new Date(data.start).toLocaleDateString() : monthTitle(data.key),1270,48,'#ff59bd');
+    else label(personality(data)[0]+' ✦ '+count(data.plays,'play'),1270,54,'#ff59bd');
     const link=document.createElement('a');
-    link.download='freewave-wrapped.png';
+    link.download=data.key ? 'freewave-'+data.key+'.png' : 'freewave-wrapped.png';
     link.href=c.toDataURL();
     link.click();
   }
-  el('shareWrapped').onclick = download;
-  return {update,personality};
+  el('shareWrapped').onclick = () => download(wrapped);
+  return {update,personality,logMonth};
 })();

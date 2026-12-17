@@ -171,7 +171,7 @@
   var lastTrackId = '';
   setTimeout(renderRail, 1200);
   setInterval(function () {
-    if (window.innerWidth < 1100) return;
+    if (document.hidden || window.innerWidth < 1100 || !rail.offsetWidth) return;
     var t = null;
     try { t = currentTrack(); } catch (e) {}
     var id = t ? t.id : '';

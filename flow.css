@@ -1,0 +1,26 @@
+#flowOpen{display:inline-flex;align-items:center;gap:7px;padding:0 16px;min-height:44px;flex:none;font-size:14px;font-weight:750;background:var(--lime);color:var(--lime-ink);border-radius:30px}
+#flow{margin:auto;border-radius:28px;padding:22px;color:var(--text);background:var(--bg);border:1px solid var(--line);width:min(94vw,460px);max-height:94dvh;overflow-y:auto;touch-action:pan-y;box-shadow:0 30px 80px #0006}
+#flow::backdrop{background:#080b1699;backdrop-filter:blur(14px)}
+#flow header,#flow .flow-tabs,#flow .flow-buttons,#flow button{display:flex;align-items:center;gap:8px;justify-content:center}
+#flow header{justify-content:space-between}
+#flow h2{font-size:23px;letter-spacing:-.045em}
+#flow button{font-weight:650;border-radius:40px;min-height:44px;background:var(--panel2);padding:0 14px}
+#flow button:disabled{opacity:.35}
+#flow button:hover:not(:disabled){filter:brightness(1.16)}
+#flow .flow-tabs{margin:14px 0;font-size:14px}
+#flow .flow-tabs button{padding:0 6px;flex:1}
+#flow .flow-tabs [aria-pressed=true],#flow #flowPlay{color:var(--bg);background:var(--text)}
+#flow .flow-meta{text-align:center;padding:18px 0;overflow-wrap:anywhere}
+#flow .flow-meta span,#flowHint{font-size:13px;color:var(--muted)}
+#flow h3{font-size:clamp(24px,5vw,32px);line-height:1.07;margin:7px 0;letter-spacing:-.04em}
+#flowMedia{border-radius:20px;overflow:hidden;display:grid;place-items:center;aspect-ratio:16/10;min-height:200px;background:var(--panel)}
+#flowMedia iframe,#flow #flowPreview,#flowPreview img{border:0;width:100%;height:100%;padding:0;border-radius:0}
+#flow #flowPreview{position:relative;align-items:flex-end}
+#flowPreview img{position:absolute;inset:0;object-fit:cover}
+#flowPreview span{display:flex;gap:6px;align-items:center;position:relative;padding:12px 16px;border:1px solid #fff4;border-radius:44px;background:#090b16bb;backdrop-filter:blur(12px);color:white;margin-bottom:14px}
+#flow .flow-buttons button:not(#flowLike){width:48px;font-size:22px}
+#flowLike{flex:1}
+#flowLike[aria-pressed=true] svg{fill:#ff5387;color:#ff5387}
+#flowPlay{margin-top:10px;width:100%}
+#flowHint{text-align:center;margin-top:14px}
+@media(max-width:480px){#flow{padding:16px}#flow .flow-tabs{font-size:12px}#flowOpen,#mixOpen{padding:0 12px}.home-head{gap:6px}}
