@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.thefreewave.twa",
+      "sha256_cert_fingerprints": [
+        "D4:07:E5:3B:F8:67:8E:4F:FA:B4:81:7D:EE:8D:DF:2F:EB:75:A2:F8:F7:70:57:0C:98:E6:8F:10:F2:9B:0D:F2"
+      ]
+    }
+  }
+]

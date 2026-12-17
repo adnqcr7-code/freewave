@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+*.orig
+.deploy.py
+.asset-refs.json
+*.apk
+*.AppImage
+*.zip
+*.tar.gz
+.DS_Store
