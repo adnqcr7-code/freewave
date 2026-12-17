@@ -1,4 +1,29 @@
 const LOCAL_ART=new Set(["1-xGerv5FOk", "2Vv-BfVoq4g", "34Na4j8AVgA", "4NRXx6U8ABQ", "60ItHLz5WEA", "6ONRf7h3Mdk", "7wtfhZwyrcc", "ApXoWvfEYVU", "Dst9gZkq1a8", "FOqKN-ouAUE", "GS-666L0VLE", "GX8Hg6kWQYI", "IcrbM1l_BoI", "JGwWNGJdvx8", "UceaB4D0jpo", "XXYlFuWEuKI", "kTJczUoc26U", "mRD0-GxqHVo", "mzB1VGEGcSU", "pok8H_KF1FA", "rVORdn4Xpzk", "rvaJ7QlhH0g", "tvTRZJ-4EyI", "uPD0QOGTmMI", "wXhTHyIgQ_U", "xpVfcZ0ZcFM"]);
+const arrivals=[
+  ["The Nights", "Avicii", "UtF6Jej8yb4", "electronic"],
+  ["Yellow", "Coldplay", "yKNxeF4KMsY", "rock"],
+  ["The Lazy Song", "Bruno Mars", "fLexgOxsZu0", "pop"],
+  ["Ocean Drive", "Duke Dumont", "KDxJlW6cxRk", "electronic"],
+  ["Alone", "Marshmello", "ALZHF5UqnU4", "electronic"],
+  ["Starlight", "Muse", "Pgum6OT_VH8", "rock"],
+  ["Midnight City", "M83", "dX3k_QDnzHE", "electronic"],
+  ["Somewhere Only We Know", "Keane", "Oextk-If8HQ", "rock"],
+  ["Paradise", "Coldplay", "1G4isv_Fylg", "pop"],
+  ["Fireflies", "Owl City", "psuRGfAaju4", "pop"],
+  ["Pompeii", "Bastille", "F90Cw4l-8NY", "pop"],
+  ["Feel Good Inc.", "Gorillaz", "HyHNuVaZJ-k", "rock"],
+  ["Adventure of a Lifetime", "Coldplay", "QtXby3twMmI", "pop"],
+  ["Viva La Vida", "Coldplay", "dvgZkm1xWPE", "pop"],
+  ["The Scientist", "Coldplay", "RB-RcX5DS5A", "rock"],
+  ["In the End", "Linkin Park", "eVTXPUF4Oz4", "rock"],
+  ["Numb", "Linkin Park", "kXYiU_JCYtU", "rock"],
+  ["Faint", "Linkin Park", "LYU-8IFcDPw", "rock"],
+  ["What I've Done", "Linkin Park", "8sgycukafqQ", "rock"],
+  ["Rather Be", "Clean Bandit ft. Jess Glynne", "m-M1AtrxztU", "electronic"],
+  ["Symphony", "Clean Bandit ft. Zara Larsson", "aatr_2MstrI", "pop"],
+  ["Lean On", "Major Lazer & DJ Snake ft. MØ", "YqeW9_5kURI", "electronic"],
+];
+arrivals.slice(0,9).forEach(([, ,yt])=>LOCAL_ART.add(yt));
 const CATALOG=[
  ['Timeless','The Weeknd & Playboi Carti','rVORdn4Xpzk','weeknd'],
  ['Drowning','A Boogie wit da Hoodie ft. Kodak Black','rvaJ7QlhH0g','rap'],
@@ -257,5 +282,8 @@ const CATALOG=[
   ["Ya Adheeman","Ahmed Bukhatir","71hi9H6fZuc","nasheed"],
   ["Kun Anta","Humood AlKhudher","qKVW_wJs91Q","nasheed"],
   ["Him & I","G-Eazy & Halsey","SA7AIQw-7Ms","pop"],
+  ...arrivals,
 ].map(([title,artist,yt,tag])=>({id:'yt'+yt,title,artist,album:'Official video',yt,tag,
   art:LOCAL_ART.has(yt)?'assets/'+yt+'.jpg':'https://i.ytimg.com/vi/'+yt+'/hqdefault.jpg',full:true}));
+
+const NEW_TRACKS=CATALOG.slice(-arrivals.length);

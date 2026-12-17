@@ -903,11 +903,13 @@ document.addEventListener('click',e=>{
 });
 let browseGenre='all',browseShown=40;
 function renderBrowse(){
-  const chips=[['all','All songs'],...GENRES.map(([g,n])=>[g,n])];
+  const chips=[['all','All songs'],['new','New arrivals'],['rock','Rock'],...GENRES.map(([g,n])=>[g,n])];
   $('#browseChips').innerHTML=chips.map(([g,n])=>
     `<button class="chip ${browseGenre===g?'on':''}" data-browse-genre="${g}">${esc(n)}</button>`).join('');
-  const all=browseGenre==='all'?CATALOG:genreTracks(browseGenre);
-  $('#browseCount').textContent='Full songs ready to play — every one free.';
+  const all=browseGenre==='all'?halalOnly(CATALOG):
+    browseGenre==='new'?halalOnly(NEW_TRACKS):
+    browseGenre==='rock'?halalOnly(CATALOG).filter(t=>t.tag==='rock'):genreTracks(browseGenre);
+  $('#browseCount').textContent=all.length+' songs';
   renderRows($('#browseRows'),all.slice(0,browseShown),'browse-'+browseGenre,'');
   LISTS['browse-'+browseGenre]=all;
   $('#browseMore').hidden=browseShown>=all.length;

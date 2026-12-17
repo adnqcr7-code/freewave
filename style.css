@@ -1226,3 +1226,30 @@ html[data-theme="frosted"] .quick,html[data-theme="frosted"] .card{
   background:linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.05)),rgba(17,38,42,.64)}
 html[data-theme="frosted"] .sec-head p,html[data-theme="frosted"] .disc-meta span{
   color:#eef6f2;text-shadow:0 1px 10px rgba(0,18,22,.55)}
+
+/* Featured track and catalog discoveries */
+#sideNav button.on{background:var(--lime);color:var(--lime-ink)}
+#sideNav button.on svg{color:inherit}
+#heroSection{align-items:center;min-height:clamp(260px,21vw,340px);border-radius:var(--radius)}
+#heroSection::after{background:linear-gradient(90deg,#02060bc9,transparent 74%)}
+#heroSection h1{font-size:clamp(40px,4.4vw,70px)}
+#heroSection p{margin:0;font-weight:500;color:#eee}
+#heroSection .hero-kicker{letter-spacing:.1em}
+#heroSection button{height:44px;padding:0 22px;font-size:14px}
+.arrivals{margin-top:24px}
+.arrivals .sec-head,.disc-sec .sec-head{align-items:center;margin-bottom:12px}
+#seeArrivals{color:var(--muted);font-size:14px;padding:8px 0 8px 14px}
+#seeArrivals:hover{color:var(--text)}
+#newTracks{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 64px)/5);gap:16px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:5px 0 10px}
+#newTracks .card{background:none;border:none;padding:0;scroll-snap-align:start}
+#newTracks .art{box-shadow:none;margin-bottom:8px;border-radius:12px}
+.disc-sec{margin-top:14px}
+.disc-sec .disc-row{padding-top:6px}
+@media(max-width:760px){
+  #newTracks{grid-auto-columns:clamp(116px,35vw,155px);gap:12px}
+  #heroSection .hero-in{padding:24px 16px}
+  #heroSection .hero-cta{gap:8px}
+  #heroSection button{padding:0 13px;font-size:13px}
+  #heroSection .hero-bg{object-position:64% center}
+  #heroSection::after{background:linear-gradient(90deg,#02060be6,transparent)}
+}

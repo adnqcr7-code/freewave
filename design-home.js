@@ -4,12 +4,11 @@
   const hero=document.getElementById('heroSection');
   if(hero&&feat){
     hero.innerHTML=`
-      <img class="hero-bg" src="${feat.art}" alt="">
-      <div class="hero-disc"><img src="${feat.art}" alt=""></div>
+      <img class="hero-bg" src="assets/moonlight.webp" alt="">
       <div class="hero-in">
-        <div class="hero-kicker">Featured tonight</div>
+        <div class="hero-kicker">Featured track</div>
         <h1>${feat.title}</h1>
-        <p>${feat.artist} · full song, free forever</p>
+        <p>by ${feat.artist}</p>
         <div class="hero-cta">
           <button class="hero-play" id="heroPlay"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.8v14.4c0 .9 1 1.5 1.8 1L20 13a1.2 1.2 0 0 0 0-2L8.8 3.8C8 3.3 7 3.9 7 4.8z"/></svg>Play now</button>
           <button class="hero-ghost" id="heroRadio">More like this</button>
@@ -37,3 +36,12 @@
     });
   }
 })();
+
+renderCards($('#newTracks'),NEW_TRACKS.slice(0,9),'arrivals');
+$('#seeArrivals').onclick=()=>{
+  showView('library');
+  browseGenre='new';
+  browseShown=40;
+  renderBrowse();
+  $('#browseCount').closest('section').scrollIntoView({block:'start'});
+};
